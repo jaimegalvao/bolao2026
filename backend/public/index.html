@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spack · Bolão Copa 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1A2E; --navy-2:#071522; --navy-3:#0F2440;
+    --cyan:#00C9B1; --cyan-dim:#0a8576;
+    --ink:#E8F0F4; --ink-dim:#8da3b5; --line:rgba(0,201,177,.16);
+    --gold:#F2C14E; --danger:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--navy-2);color:var(--ink);
+    font-family:'Inter',sans-serif;line-height:1.5;
+    min-height:100vh;
+    background-image:
+      linear-gradient(rgba(0,201,177,.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,201,177,.04) 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+  .mono{font-family:'JetBrains Mono',monospace}
+  .display{font-family:'Bricolage Grotesque',sans-serif}
+  button{font-family:inherit;cursor:pointer;border:none}
+  input,select{font-family:inherit}
+
+  /* ---------- top bar ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(7,21,34,.9);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .logo{
+    width:30px;height:30px;border-radius:7px;
+    background:linear-gradient(135deg,var(--cyan),var(--cyan-dim));
+    display:grid;place-items:center;color:var(--navy);font-weight:800;
+    font-family:'Bricolage Grotesque';font-size:18px;
+  }
+  .brand b{font-family:'Bricolage Grotesque';font-weight:700;font-size:20px;letter-spacing:-.5px}
+  .brand small{color:var(--cyan);font-size:11px;letter-spacing:2px;text-transform:uppercase;display:block;margin-top:-3px}
+  .brand .logo-img{height:30px;width:auto;display:block;background:#fff;padding:5px 9px;border-radius:9px}
+  .who{font-size:13px;color:var(--ink-dim);display:flex;align-items:center;gap:12px}
+  .who button{background:none;color:var(--ink-dim);font-size:12px;text-decoration:underline}
+
+  .wrap{max-width:760px;margin:0 auto;padding:24px 20px 80px}
+
+  /* ---------- login ---------- */
+  .auth-card{
+    max-width:380px;margin:9vh auto;background:var(--navy);
+    border:1px solid var(--line);border-radius:16px;padding:36px 30px;
+    box-shadow:0 24px 60px rgba(0,0,0,.4);
+  }
+  .auth-card h1{font-family:'Bricolage Grotesque';font-size:30px;letter-spacing:-1px;margin-bottom:4px}
+  .auth-card p.sub{color:var(--ink-dim);font-size:14px;margin-bottom:24px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--ink-dim);margin-bottom:5px;letter-spacing:.3px}
+  .field input,.field select{
+    width:100%;background:var(--navy-2);border:1px solid var(--line);
+    color:var(--ink);border-radius:9px;padding:11px 13px;font-size:15px;
+    transition:border-color .15s;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--cyan)}
+  .btn{
+    width:100%;background:var(--cyan);color:var(--navy);font-weight:700;
+    border-radius:9px;padding:12px;font-size:15px;transition:transform .1s,filter .15s;
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(1px)}
+  .btn-ghost{background:none;color:var(--cyan);font-size:13px;width:auto;padding:6px 0}
+  .switch{text-align:center;margin-top:18px;font-size:13px;color:var(--ink-dim)}
+  .switch a{color:var(--cyan);cursor:pointer}
+  .msg{font-size:13px;padding:9px 12px;border-radius:8px;margin-bottom:14px}
+  .msg.err{background:rgba(255,107,107,.12);color:var(--danger);border:1px solid rgba(255,107,107,.25)}
+  .msg.ok{background:rgba(0,201,177,.1);color:var(--cyan);border:1px solid var(--line)}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:6px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+  .tab{
+    background:none;color:var(--ink-dim);padding:10px 16px;font-size:14px;font-weight:600;
+    border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;
+  }
+  .tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+  /* ---------- liga selector ---------- */
+  .liga-bar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .liga-bar select{
+    background:var(--navy);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:8px 12px;font-size:14px;
+  }
+  .pill{font-size:11px;padding:4px 9px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
+  .pill.live{background:rgba(242,193,78,.14);color:var(--gold)}
+  .pill.open{background:rgba(0,201,177,.12);color:var(--cyan)}
+  .pill.done{background:rgba(141,163,181,.14);color:var(--ink-dim)}
+
+  /* ---------- rodada header ---------- */
+  .rodada-h{
+    display:flex;align-items:center;gap:12px;margin:26px 0 14px;
+  }
+  .rodada-h .n{
+    font-family:'Bricolage Grotesque';font-size:13px;font-weight:700;color:var(--cyan);
+    border:1px solid var(--line);border-radius:6px;padding:3px 9px;letter-spacing:1px;
+  }
+  .rodada-h .ln{flex:1;height:1px;background:var(--line)}
+
+  /* ---------- CÉDULA DE PALPITE (signature) ---------- */
+  .ticket{
+    background:var(--navy);border:1px solid var(--line);border-radius:14px;
+    margin-bottom:14px;overflow:hidden;position:relative;
+  }
+  .ticket::before{ /* perfuração lateral do bilhete */
+    content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:repeating-linear-gradient(var(--cyan) 0 6px,transparent 6px 14px);
+    opacity:.5;
+  }
+  .ticket .top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:9px 16px 9px 22px;border-bottom:1px dashed var(--line);
+  }
+  .ticket .meta{font-size:11px;color:var(--ink-dim);letter-spacing:.4px}
+  .match{
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    gap:10px;padding:18px 22px;
+  }
+  .team{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+  .team.home{align-items:flex-start;text-align:left}
+  .team.away{align-items:flex-end;text-align:right}
+  .team .flag{
+    width:40px;height:40px;border-radius:9px;display:grid;place-items:center;
+    background:var(--navy-3);font-family:'Bricolage Grotesque';font-weight:700;font-size:17px;color:var(--cyan);
+    border:1px solid var(--line);
+  }
+  .team .flag.flag-img{background:transparent;padding:0;overflow:hidden;border:1px solid var(--line)}
+  .team .flag.flag-img img{width:100%;height:100%;object-fit:cover}
+  .flagbox{border-radius:6px;overflow:hidden;flex:none;border:1px solid var(--line)}
+  .flagbox img{width:100%;height:100%;object-fit:cover;display:block}
+  .data-h{display:flex;align-items:center;gap:12px;margin:26px 0 14px}
+  .data-h .n{font-family:'JetBrains Mono';font-size:12px;letter-spacing:1px;color:var(--cyan);text-transform:uppercase}
+  .data-h .ln{flex:1;height:1px;background:var(--line)}
+  .cal-strip-jogos{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
+  .cal-strip-jogos .cal-day{flex:none;min-width:54px;display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--navy-3);border:1px solid var(--line);border-radius:12px;padding:8px 6px;cursor:pointer;color:var(--ink)}
+  .cal-strip-jogos .cal-day:hover{border-color:var(--cyan)}
+  .cal-strip-jogos .cal-day.sel{background:var(--cyan);color:#04201c;border-color:var(--cyan)}
+  .cal-strip-jogos .cal-day .wd{font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+  .cal-strip-jogos .cal-day .dd{font-family:'Bricolage Grotesque';font-weight:800;font-size:18px;line-height:1}
+  .cal-strip-jogos .cal-day .mm{font-size:10px;text-transform:uppercase;opacity:.8}
+  .ver-palp{background:none;border:1px solid var(--line);color:var(--cyan);border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;margin-top:10px}
+  .ver-palp:hover{border-color:var(--cyan)}
+  .palpites-box{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+  .palp-row{display:flex;gap:8px;align-items:center;font-size:12px;padding:6px 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  .palp-row:last-child{border-bottom:none}
+  .palp-row .pu{font-weight:700;min-width:100px}
+  .palp-row .ps{font-family:'Bricolage Grotesque';font-weight:800;color:var(--cyan)}
+  .palp-row .pm{color:var(--ink-dim);flex:1;min-width:150px}
+  .palp-row .pp{margin-left:auto;color:var(--gold);font-weight:700}
+  .classif-grp{margin:20px 0}
+  .classif-grp h3{font-family:'Bricolage Grotesque';font-size:15px;margin:0 0 8px;color:var(--cyan)}
+  .classif-table{width:100%;border-collapse:collapse;background:var(--navy-3);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .classif-table th,.classif-table td{padding:9px 6px;font-size:12px;text-align:center}
+  .classif-table th{color:var(--ink-dim);font-weight:600;background:var(--navy-2)}
+  .classif-table td.tm{text-align:left;white-space:nowrap;font-weight:600}
+  .classif-table tr.adv td{background:rgba(0,201,177,.07)}
+  .classif-table tr.adv td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}
+  .classif-table .mini-flag{width:20px;height:14px;object-fit:cover;border-radius:2px;vertical-align:middle;margin-right:7px;border:1px solid var(--line)}
+  .classif-table td.pts{font-weight:800;color:var(--ink)}
+  .team .nm{font-size:14px;font-weight:600;line-height:1.2}
+  .team .mvp{font-size:11px;color:var(--cyan);margin-top:3px;font-weight:500}
+  .score-in{
+    width:46px;height:46px;text-align:center;font-family:'JetBrains Mono';font-size:22px;
+    background:var(--navy-2);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+  }
+  .score-in:focus{outline:none;border-color:var(--cyan)}
+  .score-in:disabled{opacity:.55;cursor:not-allowed}
+  .vs{font-size:11px;color:var(--ink-dim);text-align:center;margin:0 2px}
+  .scorebox{display:flex;align-items:center;gap:8px}
+
+  .ticket .foot{padding:0 22px 16px}
+  .craque-row{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+  .craque-row label{font-size:11px;color:var(--ink-dim);letter-spacing:.3px}
+  .craque-row select{
+    flex:1;min-width:140px;background:var(--navy-2);border:1px solid var(--line);
+    color:var(--ink);border-radius:8px;padding:8px 10px;font-size:13px;
+  }
+  .ticket-actions{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+  .save-pal{
+    background:var(--cyan);color:var(--navy);font-weight:700;border-radius:8px;
+    padding:9px 18px;font-size:13px;transition:filter .15s;
+  }
+  .save-pal:hover{filter:brightness(1.08)}
+  .save-pal:disabled{background:var(--navy-3);color:var(--ink-dim);cursor:not-allowed}
+  .result-line{font-size:12px;color:var(--ink-dim)}
+  .result-line b{color:var(--ink)}
+  .pts-tag{
+    font-family:'JetBrains Mono';font-size:13px;font-weight:700;color:var(--navy);
+    background:var(--cyan);border-radius:7px;padding:4px 10px;
+  }
+  .pts-tag.zero{background:var(--navy-3);color:var(--ink-dim)}
+  .rank-rod{background:var(--navy-3);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
+  .rank-rod.active{background:var(--cyan);color:#04201c;border-color:var(--cyan)}
+
+  /* ---------- ranking ---------- */
+  .rank-scope{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+  .rank-scope button{
+    background:var(--navy);border:1px solid var(--line);color:var(--ink-dim);
+    border-radius:20px;padding:7px 15px;font-size:13px;font-weight:600;transition:all .15s;
+  }
+  .rank-scope button.active{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+  .rank-row{
+    display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;
+    background:var(--navy);border:1px solid var(--line);border-radius:11px;
+    padding:14px 18px;margin-bottom:8px;
+  }
+  .rank-row .pos{
+    font-family:'Bricolage Grotesque';font-size:22px;font-weight:700;color:var(--ink-dim);text-align:center;
+  }
+  .rank-row.top1 .pos{color:var(--gold)}
+  .rank-row.top1{border-color:rgba(242,193,78,.3)}
+  .rank-row .nm{font-weight:600}
+  .rank-row .tot{font-family:'JetBrains Mono';font-size:18px;font-weight:700;color:var(--cyan)}
+  .rank-row .tot small{font-size:11px;color:var(--ink-dim);font-family:'Inter'}
+
+  .empty{text-align:center;color:var(--ink-dim);padding:50px 20px;font-size:14px}
+  .empty .big{font-family:'Bricolage Grotesque';font-size:18px;color:var(--ink);margin-bottom:6px}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--cyan);color:var(--navy);font-weight:600;font-size:14px;
+    padding:12px 22px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);
+    opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  .hidden{display:none!important}
+  .loading{text-align:center;color:var(--ink-dim);padding:40px;font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="authView">
+  <div class="auth-card">
+    <div class="brand" style="margin-bottom:24px">
+      <img class="logo-img" src="logo-mannix.png" alt="Mannix">
+      <div><small>Bolão · Copa 2026</small></div>
+    </div>
+    <h1 class="display" id="authTitle">Entrar</h1>
+    <p class="sub" id="authSub">Palpite nos jogos da Copa e dispute o ranking.</p>
+    <div id="authMsg"></div>
+
+    <div id="formLogin">
+      <div class="field"><label>E-mail</label><input id="li_email" type="email" placeholder="voce@email.com"></div>
+      <div class="field"><label>Senha</label><input id="li_senha" type="password" placeholder="••••••••"></div>
+      <button class="btn" onclick="doLogin()">Entrar</button>
+      <p class="switch">Não tem conta? <a onclick="showRegister()">Cadastre-se</a></p>
+    </div>
+
+    <div id="formRegister" class="hidden">
+      <div class="field"><label>Nome</label><input id="rg_nome" placeholder="Seu nome"></div>
+      <div class="field"><label>E-mail</label><input id="rg_email" type="email" placeholder="voce@email.com"></div>
+      <div class="field"><label>Telefone</label><input id="rg_tel" placeholder="+5581999990000"></div>
+      <div class="field"><label>Senha</label><input id="rg_senha" type="password" placeholder="mínimo 6 caracteres"></div>
+      <button class="btn" onclick="doRegister()">Criar conta</button>
+      <p class="switch">Já tem conta? <a onclick="showLogin()">Entrar</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="brand">
+      <img class="logo-img" src="logo-mannix.png" alt="Mannix">
+      <div><small>Copa 2026</small></div>
+    </div>
+    <div class="who"><span id="whoName"></span><button onclick="logout()">sair</button></div>
+  </header>
+
+  <div class="wrap">
+    <div class="liga-bar">
+      <label style="font-size:13px;color:var(--ink-dim)">Liga:</label>
+      <select id="ligaSel" onchange="onLigaChange()"></select>
+      <button class="btn-ghost" onclick="criarLiga()">+ nova liga</button>
+      <button class="btn-ghost" onclick="entrarLiga()">entrar por convite</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabJogos" onclick="switchTab('jogos')">Jogos</button>
+      <button class="tab" id="tabRanking" onclick="switchTab('ranking')">Ranking</button>
+      <button class="tab" id="tabClassif" onclick="switchTab('classif')">Classificação</button>
+      <button class="tab" id="tabAdmin" style="display:none" onclick="switchTab('admin')">Admin</button>
+    </div>
+
+    <div id="jogosView"><div class="loading">Carregando jogos…</div></div>
+
+    <div id="rankingView" class="hidden">
+      <div class="rank-scope">
+        <button class="active" onclick="loadRanking('liga',this)">Geral</button>
+        <select id="rankRod" class="rank-rod" onchange="loadRankingRod()"><option value="1">Rodada 1</option></select>
+        <button onclick="loadRanking('fase',this)">Fase de grupos</button>
+        <button onclick="loadRanking('campeonato',this)">Campeonato</button>
+      </div>
+      <div id="rankList"></div>
+    </div>
+
+    <div id="classifView" class="hidden"></div>
+
+    <style>
+      /* ---- ADMIN visual ---- */
+      #adminView .adm-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+      #adminView .adm-subtabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--navy-3,#0F2440);padding:6px;border-radius:12px;border:1px solid var(--line,rgba(0,201,177,.16))}
+      #adminView .adm-subtab{padding:8px 14px;border-radius:8px;background:transparent;color:var(--ink-dim,#8da3b5);font-size:13px;font-weight:600;cursor:pointer;border:none}
+      #adminView .adm-subtab.active{background:var(--cyan,#00C9B1);color:#04201c}
+      #adminView .adm-current{margin-left:auto;font-size:12px;color:var(--ink-dim,#8da3b5)}
+      #adminView .adm-current b{color:var(--cyan,#00C9B1)}
+      #adminView .adm-sec{display:none}
+      #adminView .adm-sec.show{display:block}
+      #adminView .adm-hint{font-size:12px;color:var(--ink-dim,#8da3b5);padding:10px}
+      #adminView .adm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+      #adminView .ent-card{background:var(--navy-3,#0F2440);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.15s}
+      #adminView .ent-card:hover{border-color:var(--cyan,#00C9B1)}
+      #adminView .shield{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;font-family:'Bricolage Grotesque',sans-serif;flex:none}
+      #adminView .camp-card{cursor:pointer}
+      #adminView .camp-card.sel{border-color:var(--cyan,#00C9B1);box-shadow:0 0 0 1px var(--cyan,#00C9B1)}
+      #adminView .camp-logo{width:54px;height:54px;border-radius:10px;overflow:hidden;background:#fff;display:grid;place-items:center;flex:none}
+      #adminView .camp-logo img{width:100%;height:100%;object-fit:contain}
+      #adminView .ent-actions{flex-wrap:wrap}
+      #adminView .ent-btn.lbl{font-size:12px;font-weight:600}
+      #adminView .badge{display:inline-block;width:fit-content;font-size:10px;letter-spacing:.5px;text-transform:uppercase;padding:2px 8px;border-radius:20px;font-weight:700}
+      #adminView .b-grupo{background:rgba(0,201,177,.14);color:var(--cyan,#00C9B1)}
+      #adminView .b-ag{background:rgba(242,193,78,.16);color:var(--gold,#F2C14E)}
+      #adminView .b-fim{background:rgba(120,140,160,.18);color:var(--ink-dim,#8da3b5)}
+      #adminView .b-and{background:rgba(0,201,177,.2);color:var(--cyan,#00C9B1)}
+      #adminView .form-card{background:var(--navy-3,#0F2440);border:1px dashed var(--line,rgba(0,201,177,.16));border-radius:14px;padding:14px}
+      #adminView .form-card h4{margin:0 0 10px;font-size:12px;color:var(--cyan,#00C9B1);text-transform:uppercase;letter-spacing:.5px}
+      #adminView input,#adminView select{width:100%;margin:4px 0;padding:9px 10px;background:var(--navy-2,#071522);color:var(--ink,#E8F0F4);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:8px;font-size:13px}
+      #adminView .row{display:flex;gap:8px;align-items:center}
+      #adminView .roster{display:flex;flex-direction:column;gap:6px}
+      #adminView .player{display:flex;align-items:center;gap:10px;background:var(--navy-3,#0F2440);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:10px;padding:8px 12px}
+      #adminView .pnum{width:28px;height:28px;border-radius:6px;background:var(--navy-2,#071522);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan,#00C9B1);flex:none}
+      #adminView .match{background:var(--navy-3,#0F2440);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:14px;padding:12px 14px;margin-bottom:10px}
+      #adminView .match-top{display:flex;align-items:center;gap:10px}
+      #adminView .side{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+      #adminView .side b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #adminView .side.fora{flex-direction:row-reverse;text-align:right}
+      #adminView .score{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;min-width:60px;text-align:center}
+      #adminView .vs{color:var(--ink-dim,#8da3b5);font-size:13px;min-width:54px;text-align:center}
+      #adminView .match-meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--ink-dim,#8da3b5);gap:8px;flex-wrap:wrap}
+      #adminView .rod-h{margin:18px 0 8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan,#00C9B1);letter-spacing:1px}
+      #adminView .res-form{margin-top:10px;padding-top:10px;border-top:1px solid var(--line,rgba(0,201,177,.16));display:none}
+      #adminView .res-form.open{display:block}
+      #adminView .mini{font-size:11px;color:var(--ink-dim,#8da3b5);margin:6px 0 2px}
+      #adminView .rule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+      #adminView .rule-grid label{font-size:12px;color:var(--ink-dim,#8da3b5);display:flex;flex-direction:column;gap:4px;background:var(--navy-3,#0F2440);padding:10px;border-radius:10px;border:1px solid var(--line,rgba(0,201,177,.16))}
+      #adminView .btn,#adminView .btn-ghost{margin-top:8px}
+      #adminView .ent-actions{display:flex;gap:6px;margin-top:4px}
+      #adminView .ent-btn{background:var(--navy-2,#071522);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:7px;padding:3px 9px;cursor:pointer;font-size:13px;color:var(--ink,#E8F0F4)}
+      #adminView .ent-btn:hover{border-color:var(--cyan,#00C9B1)}
+      #adminView .adm-modal{position:fixed;inset:0;background:rgba(4,12,20,.72);display:none;place-items:center;z-index:200;padding:20px}
+      #adminView .adm-modal.show{display:grid}
+      #adminView .adm-modal-card{background:var(--navy-3,#0F2440);border:1px solid var(--cyan,#00C9B1);border-radius:16px;padding:20px;width:min(420px,100%);max-height:90vh;overflow:auto}
+      #adminView .adm-modal-card h4{margin:0 0 12px;color:var(--cyan,#00C9B1)}
+      #adminView .grp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:16px}
+      #adminView .grp-box{background:var(--navy-3,#0F2440);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:14px;padding:14px}
+      #adminView .grp-box h4{margin:0 0 10px;color:var(--cyan,#00C9B1);font-size:14px}
+      #adminView .grp-times{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+      #adminView .grp-team{display:flex;align-items:center;gap:8px;background:var(--navy-2,#071522);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink,#E8F0F4);font-size:13px;text-align:left;width:100%}
+      #adminView .grp-team:hover{border-color:var(--cyan,#00C9B1)}
+      #adminView .grp-team .flagbox{width:22px;height:22px}
+      #adminView .grp-rod{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dim,#8da3b5);margin:8px 0 3px;letter-spacing:1px}
+      #adminView .grp-jogo{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0}
+      #adminView .grp-jogo .gj-t{flex:1}
+      #adminView .grp-jogo .gj-r{text-align:right}
+      #adminView .grp-jogo .gj-s{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;min-width:38px;text-align:center;color:var(--cyan,#00C9B1)}
+      #adminView .ent-card.clickable{cursor:pointer}
+      #adminView .cal-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:6px 0 12px}
+      #adminView .cal-day{flex:none;min-width:56px;text-align:center;background:var(--navy-3,#0F2440);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:10px;padding:8px 6px;cursor:pointer}
+      #adminView .cal-day:hover{border-color:var(--cyan,#00C9B1)}
+      #adminView .cal-day.sel{background:var(--cyan,#00C9B1);color:#04201c;border-color:var(--cyan,#00C9B1)}
+      #adminView .cal-day .dd{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px;line-height:1.1}
+      #adminView .cal-day .mm{font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:.8}
+      #adminView .ov-title{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan,#00C9B1);letter-spacing:1px;margin:14px 0 8px}
+      #adminView .ov-filtro{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--navy-3,#0F2440);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink-dim,#8da3b5)}
+      #adminView .ov-filtro select{background:var(--navy-2,#071522);color:var(--ink,#E8F0F4);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:8px;padding:6px 10px;font-size:13px}
+      #adminView .pal-list{margin-top:10px;padding:10px;background:var(--navy-2,#071522);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:10px}
+      #adminView .pal-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line,rgba(0,201,177,.16));flex-wrap:wrap}
+      #adminView .pal-row:last-child{border-bottom:none}
+      #adminView .pal-u{font-weight:700;min-width:110px}
+      #adminView .pal-sc{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;color:var(--cyan,#00C9B1)}
+      #adminView .pal-meta{color:var(--ink-dim,#8da3b5);flex:1;min-width:160px}
+      #adminView .pal-pts{margin-left:auto;font-weight:700;color:var(--gold,#F2C14E)}
+      #adminView .grp-grid-wide{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+      #adminView .flagbtn{background:none;border:none;color:var(--ink,#E8F0F4);cursor:pointer;font-size:12px;font-weight:600;display:inline-flex;align-items:center;padding:0}
+      #adminView .flagbtn:hover{color:var(--cyan,#00C9B1)}
+      #adminView .roster-row td{padding:0 8px 10px !important;background:var(--navy-2,#071522)}
+      #adminView .pgols{font-size:11px;color:var(--cyan,#00C9B1);margin-left:8px}
+      #adminView .sel-head{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+      #adminView .sel-badge{background:var(--navy-3,#0F2440);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:20px;padding:6px 14px;font-size:13px}
+      #adminView .sel-badge b{color:var(--cyan,#00C9B1)}
+      #adminView .ovm{background:var(--navy-2,#071522);border:1px solid var(--line,rgba(0,201,177,.16));border-radius:10px;padding:10px;margin-bottom:8px}
+      #adminView .ovm-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-dim,#8da3b5);margin-bottom:6px;gap:8px}
+      #adminView .ovm-body{display:flex;align-items:center;gap:8px}
+      #adminView .ovm-t{flex:1;display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}
+      #adminView .ovm-t>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #adminView .ovm-t.ovm-r{flex-direction:row-reverse;text-align:right}
+      #adminView .ovm-sc{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;min-width:44px;text-align:center;color:var(--cyan,#00C9B1)}
+      #adminView .ovm-mvp{font-size:11px;color:var(--cyan,#00C9B1);margin-top:4px}
+    </style>
+    <div id="adminView" class="hidden">
+      <div class="adm-bar">
+        <div class="adm-subtabs">
+          <button class="adm-subtab active" data-sec="camp" onclick="admSub('camp')">🏆 Campeonatos</button>
+          <button class="adm-subtab" data-sec="jogadores" onclick="admSub('jogadores')">👥 Jogadores</button>
+          <button class="adm-subtab" data-sec="regras" onclick="admSub('regras')">📐 Regras</button>
+        </div>
+        <div class="adm-current">Campeonato: <b id="adm_cur">—</b></div>
+      </div>
+
+      <div class="adm-sec show" id="sec-camp">
+        <div id="adm_camp_list">
+          <div class="adm-grid" id="adm_camp_grid"></div>
+          <div class="form-card" style="margin-top:14px">
+            <h4>Adicionar campeonato</h4>
+            <div class="row"><input id="adm_camp_nome" placeholder="Nome (ex: Brasileirão 2026)"><input id="adm_camp_temp" placeholder="Temporada" style="max-width:140px"></div>
+            <input id="adm_camp_logo" placeholder="URL do logo (opcional)">
+            <button class="btn-ghost" onclick="admCriarCamp()">+ adicionar campeonato</button>
+          </div>
+        </div>
+        <div id="adm_camp_detail" style="display:none">
+          <button class="btn-ghost" onclick="admVoltarCamp()">← Voltar aos campeonatos</button>
+          <h3 id="adm_detail_titulo" style="margin:10px 0 4px"></h3>
+          <div id="adm_camp_overview"></div>
+        </div>
+        <div id="adm_time_detail" style="display:none">
+          <button class="btn-ghost" onclick="admVoltarDoTime()">← Voltar ao campeonato</button>
+          <div class="sel-head">
+            <span class="sel-badge">🏆 Campeonato: <b id="adm_sel_camp">—</b></span>
+            <span class="sel-badge">🛡️ Time: <b id="adm_sel_time">—</b></span>
+          </div>
+          <div id="adm_time_roster"></div>
+        </div>
+      </div>
+
+      <div class="adm-sec" id="sec-jogadores">
+        <div class="mini">Time</div>
+        <select id="adm_jog_time" onchange="admRoster()"></select>
+        <div class="roster" id="adm_roster" style="margin:12px 0"></div>
+        <div class="form-card">
+          <h4>Adicionar jogador</h4>
+          <input id="adm_jog_nome" placeholder="Nome do jogador">
+          <div class="row"><input id="adm_jog_pos" placeholder="posição (ex: atacante)"><input id="adm_jog_num" type="number" placeholder="nº" style="max-width:90px"></div>
+          <button class="btn-ghost" onclick="admCriarJogador()">+ jogador</button>
+        </div>
+      </div>
+
+      <div class="adm-sec" id="sec-regras">
+        <div class="rule-grid">
+          <label>Placar exato<input id="rp_exato" type="number" value="10"></label>
+          <label>Acerto vencedor<input id="rp_venc" type="number" value="5"></label>
+          <label>Acerto empate<input id="rp_emp" type="number" value="5"></label>
+          <label>Saldo de gols<input id="rp_saldo" type="number" value="3"></label>
+          <label>Melhor jogador<input id="rp_mj" type="number" value="4"></label>
+        </div>
+        <button class="btn-ghost" onclick="admSalvarRegra()">salvar regra de pontos</button>
+      </div>
+
+      <div id="adm_modal" class="adm-modal">
+        <div class="adm-modal-card">
+          <h4 id="adm_modal_title"></h4>
+          <div id="adm_modal_body"></div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" onclick="admModalSave()">Salvar</button>
+            <button class="btn-ghost" onclick="admModalClose()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/api';
+let TOKEN = localStorage.getItem('spack_token');
+let USER = JSON.parse(localStorage.getItem('spack_user') || 'null');
+let CAMP = null, LIGAS = [], LIGA_ATUAL = null, JOGADORES_CACHE = {};
+let ADMIN_CAMPS=[], ADMIN_CAMP=null, ADMIN_TIMES=[], ADMIN_JOGOS=[], ADMIN_JOGADORES=[];
+let ADMIN_ROSTER=[], ADMIN_OV_JOGOS=[];
+
+const $ = s => document.querySelector(s);
+const api = async (path, opts={}) => {
+  const r = await fetch(API+path, {
+    ...opts,
+    headers:{'Content-Type':'application/json', ...(TOKEN?{'Authorization':'Bearer '+TOKEN}:{}), ...(opts.headers||{})}
+  });
+  const data = await r.json().catch(()=>({}));
+  if(r.status===401){ try{ localStorage.clear(); }catch(e){} TOKEN=null; USER=null; location.reload(); throw new Error('Sessão expirada. Faça login novamente.'); }
+  if(!r.ok) throw new Error(data.erro || 'Erro '+r.status);
+  return data;
+};
+const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); };
+const authMsg = (m,ok) => { $('#authMsg').innerHTML = `<div class="msg ${ok?'ok':'err'}">${m}</div>`; };
+
+/* ---- auth views ---- */
+function showRegister(){ $('#formLogin').classList.add('hidden'); $('#formRegister').classList.remove('hidden'); $('#authTitle').textContent='Criar conta'; $('#authMsg').innerHTML=''; }
+function showLogin(){ $('#formRegister').classList.add('hidden'); $('#formLogin').classList.remove('hidden'); $('#authTitle').textContent='Entrar'; $('#authMsg').innerHTML=''; }
+
+async function doRegister(){
+  try{
+    const body={nome:$('#rg_nome').value,email:$('#rg_email').value,telefone:$('#rg_tel').value,senha:$('#rg_senha').value};
+    const d=await api('/auth/registrar',{method:'POST',body:JSON.stringify(body)});
+    setSession(d); 
+  }catch(e){ authMsg(e.message); }
+}
+async function doLogin(){
+  try{
+    const d=await api('/auth/login',{method:'POST',body:JSON.stringify({email:$('#li_email').value,senha:$('#li_senha').value})});
+    setSession(d);
+  }catch(e){ authMsg(e.message); }
+}
+function setSession(d){
+  TOKEN=d.tokens.access; USER=d.usuario;
+  localStorage.setItem('spack_token',TOKEN); localStorage.setItem('spack_user',JSON.stringify(USER));
+  boot();
+}
+function logout(){ localStorage.clear(); TOKEN=null; USER=null; location.reload(); }
+
+/* ---- boot ---- */
+async function boot(){
+  $('#authView').classList.add('hidden');
+  $('#appView').classList.remove('hidden');
+  $('#whoName').textContent = USER.nome;
+  if($('#tabAdmin')) $('#tabAdmin').style.display = (USER && USER.admin) ? '' : 'none';
+  try{
+    CAMP = await api('/feed/campeonato');
+    await carregarLigas();
+    if(!LIGA_ATUAL){ await garantirLiga(); }
+    renderLigas();
+    loadJogos();
+  }catch(e){ $('#jogosView').innerHTML=`<div class="empty"><div class="big">Erro ao carregar</div>${e.message}</div>`; }
+}
+
+async function carregarLigas(){
+  LIGAS = await api('/minhas-ligas');
+  LIGAS = LIGAS.filter(l=>l.campeonato_id===CAMP.id);
+  if(LIGAS.length) LIGA_ATUAL = LIGA_ATUAL && LIGAS.find(l=>l.id===LIGA_ATUAL) ? LIGA_ATUAL : LIGAS[0].id;
+}
+async function garantirLiga(){
+  // cria uma liga padrão para o usuário começar a palpitar
+  const l = await api('/ligas',{method:'POST',body:JSON.stringify({campeonato_id:CAMP.id,nome:'Minha Liga'})});
+  LIGA_ATUAL = l.id; await carregarLigas();
+}
+function renderLigas(){
+  const sel=$('#ligaSel'); sel.innerHTML='';
+  LIGAS.forEach(l=>{ const o=document.createElement('option'); o.value=l.id; o.textContent=l.nome+(l.papel==='dono'?' ★':''); sel.appendChild(o); });
+  sel.value = LIGA_ATUAL;
+}
+function onLigaChange(){ LIGA_ATUAL=$('#ligaSel').value; loadJogos(); }
+
+async function criarLiga(){
+  const nome=prompt('Nome da nova liga:'); if(!nome) return;
+  try{ const l=await api('/ligas',{method:'POST',body:JSON.stringify({campeonato_id:CAMP.id,nome})}); LIGA_ATUAL=l.id; await carregarLigas(); renderLigas(); loadJogos(); toast('Liga criada · convite: '+l.codigo_convite); }
+  catch(e){ toast(e.message); }
+}
+async function entrarLiga(){
+  const cod=prompt('Código de convite da liga:'); if(!cod) return;
+  try{ const r=await api('/ligas/entrar',{method:'POST',body:JSON.stringify({codigo_convite:cod.trim()})}); LIGA_ATUAL=r.liga_id; await carregarLigas(); renderLigas(); loadJogos(); toast('Você entrou na liga'); }
+  catch(e){ toast(e.message); }
+}
+
+/* ---- tabs ---- */
+function switchTab(t){
+  $('#tabJogos').classList.toggle('active',t==='jogos');
+  $('#tabRanking').classList.toggle('active',t==='ranking');
+  $('#tabClassif').classList.toggle('active',t==='classif');
+  if($('#tabAdmin')) $('#tabAdmin').classList.toggle('active',t==='admin');
+  $('#jogosView').classList.toggle('hidden',t!=='jogos');
+  $('#rankingView').classList.toggle('hidden',t!=='ranking');
+  $('#classifView').classList.toggle('hidden',t!=='classif');
+  $('#adminView').classList.toggle('hidden',t!=='admin');
+  if(t==='ranking'){ popRankRodadas(); loadRanking('liga', document.querySelector('.rank-scope button')); }
+  if(t==='classif') loadClassificacao();
+  if(t==='admin') admLoad();
+}
+
+/* ---- jogos ---- */
+const sigla = nome => nome.replace(/\s*\(Grupo.*\)/,'').trim().slice(0,3).toUpperCase();
+const limpo = nome => nome.replace(/\s*\(Grupo.*\)/,'').trim();
+const grupoDe = nome => (nome.match(/Grupo (\w)/)||[])[1] || '';
+
+async function loadJogos(){
+  $('#jogosView').innerHTML='<div class="loading">Carregando jogos…</div>';
+  try{
+    const jogos = await api(`/feed/jogos?campeonato_id=${CAMP.id}&liga_id=${LIGA_ATUAL}`);
+    renderJogos(jogos);
+  }catch(e){ $('#jogosView').innerHTML=`<div class="empty">${e.message}</div>`; }
+}
+
+let JOGOS_ALL=[];
+function renderJogos(jogos){
+  JOGOS_ALL=jogos;
+  if(!jogos.length){ $('#jogosView').innerHTML='<div class="empty"><div class="big">Sem jogos</div></div>'; return; }
+  const dias=[...new Set(jogos.map(j=>new Date(j.data_hora).toISOString().slice(0,10)))].sort();
+  const strip=dias.map(d=>{
+    const dt=new Date(d+'T12:00:00');
+    const wd=dt.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+    return `<button class="cal-day" data-d="${d}" onclick="jogoCalDia('${d}',this)"><span class="wd">${wd}</span><span class="dd">${dt.toLocaleDateString('pt-BR',{day:'2-digit'})}</span><span class="mm">${dt.toLocaleDateString('pt-BR',{month:'short'})}</span></button>`;
+  }).join('');
+  $('#jogosView').innerHTML='<div class="cal-strip-jogos">'+strip+'</div><div id="diaJogos"></div>';
+  const hoje=new Date().toISOString().slice(0,10);
+  const alvo = dias.includes(hoje)?hoje : (dias.find(d=>d>=hoje)||dias[0]);
+  jogoCalDia(alvo, document.querySelector('#jogosView .cal-day[data-d="'+alvo+'"]'));
+}
+function jogoCalDia(d, btn){
+  document.querySelectorAll('#jogosView .cal-day').forEach(x=>x.classList.remove('sel'));
+  if(btn) btn.classList.add('sel');
+  const lista=JOGOS_ALL.filter(j=>new Date(j.data_hora).toISOString().slice(0,10)===d);
+  const dt=new Date(d+'T12:00:00');
+  let label=dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  label=label.charAt(0).toUpperCase()+label.slice(1);
+  $('#diaJogos').innerHTML='<div class="data-h"><span class="n">'+label+'</span><div class="ln"></div></div>'
+    +(lista.length?lista.map(ticketHTML).join(''):'<div class="empty">sem jogos neste dia</div>');
+}
+async function verPalpitesJogo(jid, btn){
+  const box=document.getElementById('pljt_'+jid); if(!box) return;
+  if(box.style.display==='block'){ box.style.display='none'; box.innerHTML=''; if(btn) btn.textContent='ver palpites de todos'; return; }
+  box.style.display='block'; box.innerHTML='<div class="loading">carregando palpites…</div>'; if(btn) btn.textContent='ocultar palpites';
+  let r; try{ r=await api('/jogos/'+jid+'/palpites'); }catch(e){ box.innerHTML='<div class="empty" style="padding:8px">'+e.message+'</div>'; return; }
+  if(!r.length){ box.innerHTML='<div class="empty" style="padding:8px">ninguém palpitou nesta partida</div>'; return; }
+  box.innerHTML='<div class="palpites-box">'+r.map(p=>{
+    const gols=(p.gols||[]).map(g=>escH(g.nome)+'×'+g.qtd).join(', ');
+    return '<div class="palp-row"><span class="pu">'+escH(p.usuario)+'</span><span class="ps">'+escH(p.placar_casa)+'-'+escH(p.placar_fora)+'</span><span class="pm">craque: '+escH(p.craque||'—')+(gols?' · gols: '+gols:'')+'</span>'+(p.pontos!=null?'<span class="pp">'+p.pontos+' pts</span>':'')+'</div>';
+  }).join('')+'</div>';
+}
+
+function ticketHTML(j){
+  const aberto = j.status==='agendado';
+  const encerrado = j.status==='encerrado';
+  const data = new Date(j.data_hora).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+  const hora = new Date(j.data_hora).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const grp = grupoDe(j.casa_nome);
+  let pill = aberto ? '<span class="pill open">aberto</span>' : '<span class="pill done">encerrado</span>';
+
+  // valores do palpite existente
+  const pc = j.pal_casa ?? '';
+  const pf = j.pal_fora ?? '';
+
+  let foot='';
+  if(encerrado){
+    const ptsClass = (j.pontos>0)?'':'zero';
+    const seuPalpite = (j.palpite_id!=null) ? `Seu palpite: <b>${j.pal_casa}×${j.pal_fora}</b>` : 'Você não palpitou';
+    foot = `<div class="ticket-actions">
+        <span class="result-line">${seuPalpite}</span>
+        ${j.palpite_id!=null ? `<span class="pts-tag ${ptsClass}">${j.pontos??0} pts</span>` : ''}
+      </div>
+      <button class="ver-palp" onclick="verPalpitesJogo('${j.id}',this)">ver palpites de todos</button>
+      <div class="palp-cont" id="pljt_${j.id}" style="display:none"></div>`;
+  } else {
+    foot = `<div class="craque-row">
+        <label>Craque:</label>
+        <select id="craque-${j.id}" data-casa="${j.casa_id}" data-fora="${j.fora_id}">
+          <option value="">— melhor jogador —</option>
+        </select>
+      </div>
+      <div class="ticket-actions">
+        <span class="result-line">${j.palpite_id!=null?'Palpite registrado · edite quando quiser':'Faça seu palpite'}</span>
+        <button class="save-pal" onclick="salvarPalpite('${j.id}')">salvar palpite</button>
+      </div>`;
+  }
+
+  return `<div class="ticket" data-jogo="${j.id}">
+    <div class="top">
+      <span class="meta">GRUPO ${grp} · ${data} · ${hora}</span>${pill}
+    </div>
+    <div class="match">
+      <div class="team home">
+        ${bandeira(j.casa_nome)}
+        <div class="nm">${limpo(j.casa_nome)}</div>
+        ${(encerrado && j.res_melhor_nome && j.res_melhor_time===j.casa_id) ? `<div class="mvp">⭐ ${j.res_melhor_nome}</div>` : ''}
+      </div>
+      <div class="scorebox">
+        <input class="score-in" id="sc-casa-${j.id}" type="number" min="0" max="20" value="${encerrado?j.res_casa:pc}" ${aberto?'':'disabled'} placeholder="–">
+        <span class="vs">×</span>
+        <input class="score-in" id="sc-fora-${j.id}" type="number" min="0" max="20" value="${encerrado?j.res_fora:pf}" ${aberto?'':'disabled'} placeholder="–">
+      </div>
+      <div class="team away">
+        ${bandeira(j.fora_nome)}
+        <div class="nm">${limpo(j.fora_nome)}</div>
+        ${(encerrado && j.res_melhor_nome && j.res_melhor_time===j.fora_id) ? `<div class="mvp">⭐ ${j.res_melhor_nome}</div>` : ''}
+      </div>
+    </div>
+    <div class="foot">${foot}</div>
+  </div>`;
+}
+
+/* carrega jogadores dos dois times no select de craque, sob demanda */
+document.addEventListener('focusin', async (e)=>{
+  if(e.target.tagName==='SELECT' && e.target.id.startsWith('craque-') && !e.target.dataset.loaded){
+    const sel=e.target; sel.dataset.loaded='1';
+    const ids=[sel.dataset.casa, sel.dataset.fora];
+    for(const tid of ids){
+      if(!JOGADORES_CACHE[tid]) JOGADORES_CACHE[tid]=await api(`/feed/times/${tid}/jogadores`);
+      JOGADORES_CACHE[tid].forEach(jg=>{
+        const o=document.createElement('option'); o.value=jg.id; o.textContent=jg.nome; sel.appendChild(o);
+      });
+    }
+  }
+});
+
+async function salvarPalpite(jogoId){
+  const casa=parseInt($('#sc-casa-'+jogoId).value);
+  const fora=parseInt($('#sc-fora-'+jogoId).value);
+  if(isNaN(casa)||isNaN(fora)){ toast('Preencha o placar'); return; }
+  const craque=$('#craque-'+jogoId)?.value || null;
+  try{
+    await api('/palpites',{method:'POST',body:JSON.stringify({
+      liga_id:LIGA_ATUAL, jogo_id:jogoId, placar_casa:casa, placar_fora:fora,
+      melhor_jogador_id:craque||null, gols:[]
+    })});
+    toast('Palpite salvo!');
+    loadJogos();
+  }catch(e){ toast(e.message); }
+}
+
+/* ---- ranking ---- */
+async function loadRanking(escopo, btn){
+  document.querySelectorAll('.rank-scope button, .rank-scope select').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(escopo==='rodada'){ const sel=$('#rankRod'); if(sel) sel.classList.add('active'); }
+  $('#rankList').innerHTML='<div class="loading">Calculando…</div>';
+  let q=`escopo=${escopo}&liga_id=${LIGA_ATUAL}&campeonato_id=${CAMP.id}`;
+  if(escopo==='rodada') q+='&rodada='+(($('#rankRod')&&$('#rankRod').value)||1);
+  if(escopo==='fase') q+='&fase=grupos';
+  try{
+    const rows=await api('/ranking?'+q);
+    if(!rows.length){ $('#rankList').innerHTML='<div class="empty"><div class="big">Ranking vazio</div>Sem pontos apurados neste recorte ainda.</div>'; return; }
+    $('#rankList').innerHTML = rows.map((r,i)=>`
+      <div class="rank-row ${r.posicao==1?'top1':''}">
+        <div class="pos">${r.posicao}º</div>
+        <div class="nm">${r.nome}</div>
+        <div class="tot">${r.total} <small>pts</small></div>
+      </div>`).join('');
+  }catch(e){ $('#rankList').innerHTML=`<div class="empty">${e.message}</div>`; }
+}
+async function popRankRodadas(){
+  const sel=$('#rankRod'); if(!sel || !CAMP) return;
+  try{
+    const jogos=await api('/feed/jogos?campeonato_id='+CAMP.id+'&liga_id='+LIGA_ATUAL);
+    const rods=[...new Set(jogos.map(j=>j.rodada).filter(x=>x!=null))].sort((a,b)=>a-b);
+    if(rods.length){ const cur=sel.value; sel.innerHTML=rods.map(r=>'<option value="'+r+'">Rodada '+r+'</option>').join(''); if(rods.includes(+cur)) sel.value=cur; }
+  }catch(e){}
+}
+function loadRankingRod(){ loadRanking('rodada', null); }
+
+/* ---- start ---- */
+if(TOKEN && USER){ boot(); } else { $('#authView').classList.remove('hidden'); }
+
+/* ---- ADMIN (visual) ---- */
+let ADMIN_SUB='camp';
+const admSigla = n => (n||'').replace(/\s*\(Grupo.*\)/,'').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,3).toUpperCase();
+const admGrupo = n => ((n||'').match(/Grupo (\w)/)||[])[1]||'';
+const admNomeLimpo = n => (n||'').replace(/\s*\(Grupo.*\)/,'').trim();
+const admCor = n => { let h=0; for(const ch of (n||'')){h=(h*31+ch.charCodeAt(0))>>>0;} return 'hsl('+(h%360)+' 42% 30%)'; };
+const escH = v => (v==null?'':''+v).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+function admSub(sec){
+  ADMIN_SUB=sec;
+  document.querySelectorAll('#adminView .adm-subtab').forEach(b=>b.classList.toggle('active',b.dataset.sec===sec));
+  document.querySelectorAll('#adminView .adm-sec').forEach(d=>d.classList.toggle('show',d.id==='sec-'+sec));
+  if(sec==='camp'){ const l=$('#adm_camp_list'),d=$('#adm_camp_detail'),td=$('#adm_time_detail'); if(l)l.style.display=''; if(d)d.style.display='none'; if(td)td.style.display='none'; }
+  if(sec==='jogadores') admRenderJogadores();
+}
+
+async function admLoad(){
+  try{
+    ADMIN_CAMPS = await api('/campeonatos');
+    if(ADMIN_CAMPS.length){ ADMIN_CAMP=(ADMIN_CAMP&&ADMIN_CAMPS.find(c=>c.id===ADMIN_CAMP))?ADMIN_CAMP:ADMIN_CAMPS[0].id; }
+    else ADMIN_CAMP=null;
+    admRenderCamps();
+    await admAtualizaTimes();
+    admSub(ADMIN_SUB);
+  }catch(e){ toast(e.message); }
+}
+function admCurNome(){ const c=ADMIN_CAMPS.find(x=>x.id===ADMIN_CAMP); return c?admNomeLimpo(c.nome):'—'; }
+function admRenderCamps(){
+  $('#adm_cur').textContent = admCurNome();
+  const st = x => x==='em_andamento'?'<span class="badge b-and">em andamento</span>':(x==='encerrado'?'<span class="badge b-fim">encerrado</span>':'<span class="badge b-ag">criado</span>');
+  $('#adm_camp_grid').innerHTML = ADMIN_CAMPS.map(c =>
+    '<div class="ent-card camp-card" onclick="admSelCamp(\''+c.id+'\')">'
+    +(c.logo_url?'<div class="camp-logo"><img src="'+escH(c.logo_url)+'" alt=""></div>':'<div class="shield" style="background:'+admCor(c.nome)+'">'+escH(admSigla(c.nome))+'</div>')
+    +'<b>'+escH(admNomeLimpo(c.nome))+'</b>'
+    +'<div style="font-size:12px;color:var(--ink-dim)">Temporada '+escH(c.temporada||'—')+'</div>'
+    +st(c.status)
+    +'<div class="ent-actions">'
+      +'<button class="ent-btn lbl" onclick="event.stopPropagation();admEditCamp(\''+c.id+'\')">✏️ Alterar</button>'
+      +'<button class="ent-btn lbl" onclick="event.stopPropagation();admDel(\'camp\',\''+c.id+'\')">🗑️ Excluir</button>'
+    +'</div>'
+    +'<span style="font-size:11px;color:var(--cyan)">abrir grupos e classificação →</span>'
+    +'</div>'
+  ).join('') || '<div class="adm-hint">nenhum campeonato ainda — adicione um abaixo</div>';
+}
+function admSelCamp(id){
+  ADMIN_CAMP=id;
+  const l=$('#adm_camp_list'), d=$('#adm_camp_detail'), td=$('#adm_time_detail');
+  if(l) l.style.display='none';
+  if(d) d.style.display='block';
+  if(td) td.style.display='none';
+  if($('#adm_detail_titulo')) $('#adm_detail_titulo').textContent = admCurNome();
+  if($('#adm_cur')) $('#adm_cur').textContent = admCurNome();
+  admRenderOverview();
+  admAtualizaTimes();
+}
+function admVoltarCamp(){
+  const l=$('#adm_camp_list'), d=$('#adm_camp_detail'), td=$('#adm_time_detail');
+  if(l) l.style.display=''; if(d) d.style.display='none'; if(td) td.style.display='none';
+  admRenderCamps();
+}
+
+async function admAtualizaTimes(){
+  if(!ADMIN_CAMP){ ADMIN_TIMES=[]; return; }
+  ADMIN_TIMES = await api('/campeonatos/'+ADMIN_CAMP+'/times');
+  const opt = ADMIN_TIMES.map(t=>'<option value="'+t.id+'">'+escH(admNomeLimpo(t.nome))+(admGrupo(t.nome)?' (G'+admGrupo(t.nome)+')':'')+'</option>').join('');
+  ['#adm_jog_time','#adm_jogo_casa','#adm_jogo_fora'].forEach(sel=>{ if($(sel)) $(sel).innerHTML=opt; });
+}
+
+async function admRenderTimes(){
+  if(!ADMIN_CAMP){ $('#adm_times_grid').innerHTML='<div class="adm-hint">crie um campeonato primeiro</div>'; return; }
+  await admAtualizaTimes();
+  $('#adm_times_grid').innerHTML='<div class="adm-hint">carregando…</div>';
+  const cards = await Promise.all(ADMIN_TIMES.map(async t=>{
+    let n=0; try{ n=(await api('/times/'+t.id+'/jogadores')).length; }catch(e){}
+    const g=admGrupo(t.nome);
+    return '<div class="ent-card clickable" onclick="admVerTime(\''+t.id+'\')">'+flagBox(t.nome,46)
+      +'<b>'+escH(admNomeLimpo(t.nome))+'</b>'
+      +(g?'<span class="badge b-grupo">Grupo '+escH(g)+'</span>':'')
+      +'<div style="font-size:12px;color:var(--ink-dim)">'+n+' jogador'+(n===1?'':'es')+'</div>'
+      +admEntActions('time',t.id)+'</div>';
+  }));
+  $('#adm_times_grid').innerHTML = cards.join('') || '<div class="adm-hint">nenhum time cadastrado</div>';
+}
+
+async function admRenderJogadores(){ await admAtualizaTimes(); admRoster(); }
+async function admRoster(){
+  const tid=$('#adm_jog_time').value;
+  if(!tid){ $('#adm_roster').innerHTML='<div class="adm-hint">cadastre um time primeiro</div>'; return; }
+  try{
+    const js=await api('/times/'+tid+'/jogadores'); ADMIN_ROSTER=js;
+    $('#adm_roster').innerHTML = js.length ? js.map(p=>
+      '<div class="player"><span class="pnum">'+escH(p.numero||'-')+'</span><b>'+escH(p.nome)+'</b>'
+      +'<span style="margin-left:auto;font-size:12px;color:var(--ink-dim)">'+escH(p.posicao||'')+'</span>'+admEntActions('jogador',p.id)+'</div>'
+    ).join('') : '<div class="adm-hint">nenhum jogador neste time</div>';
+  }catch(e){ toast(e.message); }
+}
+
+async function admRenderPartidas(){
+  if(!ADMIN_CAMP){ $('#adm_partidas').innerHTML='<div class="adm-hint">crie um campeonato primeiro</div>'; return; }
+  await admAtualizaTimes();
+  let jogos=[]; try{ jogos=await api('/feed/jogos?campeonato_id='+ADMIN_CAMP); }catch(e){ toast(e.message); }
+  ADMIN_JOGOS=jogos;
+  if(!jogos.length){ $('#adm_partidas').innerHTML='<div class="adm-hint">nenhuma partida cadastrada</div>'; return; }
+  const porRod={}; jogos.forEach(j=>{(porRod[j.rodada||0]=porRod[j.rodada||0]||[]).push(j);});
+  let html='';
+  Object.keys(porRod).sort((a,b)=>a-b).forEach(rod=>{
+    html+='<div class="rod-h">RODADA '+rod+'</div>';
+    porRod[rod].forEach(j=>{ html+=admMatchCard(j); });
+  });
+  $('#adm_partidas').innerHTML=html;
+}
+function admStatusBadge(j){
+  if(j.status==='encerrado') return '<span class="badge b-fim">encerrado</span>';
+  if(j.status==='em_andamento') return '<span class="badge b-and">ao vivo</span>';
+  return '<span class="badge b-ag">agendado</span>';
+}
+function admMatchCard(j){
+  const placar = (j.res_casa!=null) ? (escH(j.res_casa)+' - '+escH(j.res_fora)) : '<span class="vs">x</span>';
+  let dt=''; try{ dt = j.data_hora ? new Date(j.data_hora).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : ''; }catch(e){}
+  return '<div class="match" id="m_'+j.id+'">'
+    +'<div class="match-top">'
+    +'<div class="side"><div class="shield" style="width:32px;height:32px;font-size:11px;background:'+admCor(j.casa_nome)+'">'+escH(admSigla(j.casa_nome))+'</div><b>'+escH(admNomeLimpo(j.casa_nome))+'</b></div>'
+    +'<div class="score">'+placar+'</div>'
+    +'<div class="side fora"><div class="shield" style="width:32px;height:32px;font-size:11px;background:'+admCor(j.fora_nome)+'">'+escH(admSigla(j.fora_nome))+'</div><b>'+escH(admNomeLimpo(j.fora_nome))+'</b></div>'
+    +'</div>'
+    +'<div class="match-meta"><span>'+escH(dt)+'</span><span>'+admStatusBadge(j)+' <button class="ent-btn" onclick="admEdit(\'jogo\',\''+j.id+'\')">✏️</button> <button class="ent-btn" onclick="admDel(\'jogo\',\''+j.id+'\')">🗑️</button> <button class="btn-ghost" style="padding:5px 12px;margin:0" onclick="admToggleRes(\''+j.id+'\')">lançar resultado</button></span></div>'
+    +'<div class="res-form" id="res_'+j.id+'"></div>'
+    +'</div>';
+}
+async function admToggleRes(jid){
+  const box=$('#res_'+jid); if(!box) return;
+  if(box.classList.contains('open')){ box.classList.remove('open'); box.innerHTML=''; return; }
+  const j=ADMIN_JOGOS.find(x=>x.id===jid); if(!j) return;
+  box.innerHTML='<div class="adm-hint">carregando elenco…</div>'; box.classList.add('open');
+  let jogadores=[];
+  try{ const a=await api('/feed/times/'+j.casa_id+'/jogadores'); const b=await api('/feed/times/'+j.fora_id+'/jogadores'); jogadores=[].concat(a,b); }catch(e){ toast(e.message); }
+  box.innerHTML =
+    '<div class="row"><div style="flex:1"><div class="mini">'+escH(admNomeLimpo(j.casa_nome))+'</div><input type="number" min="0" id="rc_'+jid+'" value="'+escH(j.res_casa==null?0:j.res_casa)+'"></div>'
+    +'<span class="vs">x</span>'
+    +'<div style="flex:1"><div class="mini">'+escH(admNomeLimpo(j.fora_nome))+'</div><input type="number" min="0" id="rf_'+jid+'" value="'+escH(j.res_fora==null?0:j.res_fora)+'"></div></div>'
+    +'<div class="mini">Melhor jogador da partida</div>'
+    +'<select id="mj_'+jid+'"><option value="">— nenhum —</option>'+jogadores.map(p=>'<option value="'+p.id+'">'+escH(p.nome)+'</option>').join('')+'</select>'
+    +'<div class="mini">Quem fez gol? (ajuste a quantidade)</div>'
+    +'<div id="gl_'+jid+'">'+jogadores.map(p=>'<div class="row" style="margin:3px 0"><span style="flex:1;font-size:13px">'+escH(p.nome)+'</span><input type="number" min="0" value="0" data-jog="'+p.id+'" style="max-width:70px"></div>').join('')+'</div>'
+    +'<button class="btn" onclick="admLancarResultado(\''+jid+'\')">✓ Encerrar partida e apurar pontos</button>';
+}
+async function admLancarResultado(jid){
+  const gols=[].slice.call(document.querySelectorAll('#gl_'+jid+' input[data-jog]')).map(i=>({jogador_id:i.dataset.jog,qtd_gols:+i.value})).filter(g=>g.qtd_gols>0);
+  const body={jogo_id:jid,placar_casa:+$('#rc_'+jid).value||0,placar_fora:+$('#rf_'+jid).value||0,melhor_jogador_id:$('#mj_'+jid).value||null,gols};
+  try{ await api('/resultados',{method:'POST',body:JSON.stringify(body)}); toast('Partida encerrada e pontos apurados'); admRenderPartidas(); admRenderOverview(); if($('#tabJogos').classList.contains('active')) loadJogos(); }
+  catch(e){ toast(e.message); }
+}
+
+async function admCriarCamp(){
+  const nome=$('#adm_camp_nome').value.trim(), temporada=$('#adm_camp_temp').value.trim(), logo_url=($('#adm_camp_logo')?$('#adm_camp_logo').value.trim():'')||null;
+  if(!nome) return toast('informe o nome');
+  try{ const c=await api('/campeonatos',{method:'POST',body:JSON.stringify({nome,temporada,logo_url})}); ADMIN_CAMP=c.id; $('#adm_camp_nome').value='';$('#adm_camp_temp').value='';if($('#adm_camp_logo'))$('#adm_camp_logo').value=''; toast('campeonato criado'); admLoad(); }
+  catch(e){ toast(e.message); }
+}
+async function admCriarTime(){
+  if(!ADMIN_CAMP) return toast('selecione um campeonato');
+  let nome=$('#adm_time_nome').value.trim(); const g=$('#adm_time_grupo').value.trim();
+  if(!nome) return; if(g) nome=nome+' (Grupo '+g.toUpperCase()+')';
+  try{ await api('/times',{method:'POST',body:JSON.stringify({campeonato_id:ADMIN_CAMP,nome})}); $('#adm_time_nome').value='';$('#adm_time_grupo').value=''; toast('time criado'); admRenderTimes(); }
+  catch(e){ toast(e.message); }
+}
+async function admCriarJogador(){
+  const time_id=$('#adm_jog_time').value; if(!time_id) return toast('cadastre/selecione um time');
+  const nome=$('#adm_jog_nome').value.trim(); if(!nome) return;
+  try{ await api('/jogadores',{method:'POST',body:JSON.stringify({time_id,nome,posicao:$('#adm_jog_pos').value.trim()||null,numero:+$('#adm_jog_num').value||null})}); $('#adm_jog_nome').value='';$('#adm_jog_num').value='';$('#adm_jog_pos').value=''; toast('jogador criado'); admRoster(); }
+  catch(e){ toast(e.message); }
+}
+async function admCriarJogo(){
+  if(!ADMIN_CAMP) return toast('selecione um campeonato');
+  const casa=$('#adm_jogo_casa').value, fora=$('#adm_jogo_fora').value;
+  if(!casa||!fora) return toast('cadastre times antes'); if(casa===fora) return toast('escolha times diferentes');
+  const data=$('#adm_jogo_data').value;
+  try{ await api('/jogos',{method:'POST',body:JSON.stringify({campeonato_id:ADMIN_CAMP,time_casa_id:casa,time_fora_id:fora,data_hora:data?new Date(data).toISOString():new Date().toISOString(),rodada:+$('#adm_jogo_rod').value||1,fase:$('#adm_jogo_fase').value})}); toast('partida criada'); admRenderPartidas(); }
+  catch(e){ toast(e.message); }
+}
+async function admSalvarRegra(){
+  if(!ADMIN_CAMP) return toast('selecione um campeonato');
+  const body={campeonato_id:ADMIN_CAMP,pts_placar_exato:+$('#rp_exato').value,pts_acerto_vencedor:+$('#rp_venc').value,pts_acerto_empate:+$('#rp_emp').value,pts_acerto_saldo_gols:+$('#rp_saldo').value,pts_melhor_jogador:+$('#rp_mj').value,pts_jogador_marcou:0,pts_jogador_qtd_gols:0};
+  try{ await api('/regras',{method:'POST',body:JSON.stringify(body)}); toast('regra salva'); }
+  catch(e){ toast(e.message); }
+}
+
+/* ---- ADMIN edicao / exclusao ---- */
+function admEntActions(tipo,id){
+  return '<div class="ent-actions">'
+    +'<button class="ent-btn" title="Editar" onclick="event.stopPropagation();admEdit(\''+tipo+'\',\''+id+'\')">✏️</button>'
+    +'<button class="ent-btn" title="Excluir" onclick="event.stopPropagation();admDel(\''+tipo+'\',\''+id+'\')">🗑️</button>'
+    +'</div>';
+}
+function admEdit(tipo,id){
+  if(tipo==='camp') admEditCamp(id);
+  else if(tipo==='time') admEditTime(id);
+  else if(tipo==='jogador') admEditJogador(id);
+  else if(tipo==='jogo') admEditJogo(id);
+}
+async function admDel(tipo,id){
+  const map={camp:['/campeonatos/','campeonato',()=>{ADMIN_CAMP=null;admLoad();}],time:['/times/','time',admRenderTimes],jogador:['/jogadores/','jogador',admRoster],jogo:['/jogos/','partida',admRenderPartidas]};
+  const it=map[tipo]; if(!it) return;
+  if(!confirm('Excluir este '+it[1]+'? Esta acao nao pode ser desfeita.')) return;
+  try{ await api(it[0]+id,{method:'DELETE'}); toast(it[1]+' excluido'); it[2](); }
+  catch(e){ toast(e.message); }
+}
+function admModalOpen(title, bodyHtml, saveFn){
+  $('#adm_modal_title').textContent=title;
+  $('#adm_modal_body').innerHTML=bodyHtml;
+  window.__admSave=saveFn;
+  $('#adm_modal').classList.add('show');
+}
+function admModalClose(){ $('#adm_modal').classList.remove('show'); window.__admSave=null; }
+async function admModalSave(){ if(window.__admSave){ try{ await window.__admSave(); }catch(e){ toast(e.message); } } }
+
+function admEditCamp(id){
+  const c=ADMIN_CAMPS.find(x=>x.id===id); if(!c) return;
+  admModalOpen('Editar campeonato',
+    '<div class="mini">Logo (URL da imagem)</div><input id="ed_logo" value="'+escH(c.logo_url||'')+'" placeholder="https://...">'
+    +'<div class="mini">Nome</div><input id="ed_nome" value="'+escH(admNomeLimpo(c.nome))+'">'
+    +'<div class="mini">Temporada</div><input id="ed_temp" value="'+escH(c.temporada||'')+'">'
+    +'<div class="mini">Status</div><select id="ed_status">'
+      +['criado','em_andamento','encerrado'].map(x=>'<option value="'+x+'"'+(c.status===x?' selected':'')+'>'+x+'</option>').join('')
+    +'</select>',
+    async ()=>{ await api('/campeonatos/'+id,{method:'PUT',body:JSON.stringify({nome:$('#ed_nome').value,temporada:$('#ed_temp').value,status:$('#ed_status').value,logo_url:$('#ed_logo').value})}); admModalClose(); toast('campeonato atualizado'); admLoad(); });
+}
+function admEditTime(id){
+  const t=ADMIN_TIMES.find(x=>x.id===id); if(!t) return;
+  admModalOpen('Editar time',
+    '<div class="mini">Nome</div><input id="ed_nome" value="'+escH(admNomeLimpo(t.nome))+'">'
+    +'<div class="mini">Grupo (opcional)</div><input id="ed_grupo" value="'+escH(admGrupo(t.nome))+'">',
+    async ()=>{ let nome=$('#ed_nome').value.trim(); const g=$('#ed_grupo').value.trim(); if(g) nome=nome+' (Grupo '+g.toUpperCase()+')'; await api('/times/'+id,{method:'PUT',body:JSON.stringify({nome})}); admModalClose(); toast('time atualizado'); await admAtualizaTimes(); admRenderTimes(); });
+}
+function admEditJogador(id){
+  const p=(ADMIN_ROSTER||[]).find(x=>x.id===id); if(!p) return;
+  admModalOpen('Editar jogador',
+    '<div class="mini">Nome</div><input id="ed_nome" value="'+escH(p.nome)+'">'
+    +'<div class="row"><div style="flex:1"><div class="mini">Posicao</div><input id="ed_pos" value="'+escH(p.posicao||'')+'"></div>'
+    +'<div style="max-width:90px"><div class="mini">Numero</div><input id="ed_num" type="number" value="'+escH(p.numero==null?'':p.numero)+'"></div></div>',
+    async ()=>{ await api('/jogadores/'+id,{method:'PUT',body:JSON.stringify({nome:$('#ed_nome').value,posicao:$('#ed_pos').value,numero:+$('#ed_num').value||null})}); admModalClose(); toast('jogador atualizado'); if(window.ROSTER_OPEN_DETAIL){admRenderRosterDetail(window.ROSTER_OPEN_DETAIL);} else {admRoster();} });
+}
+function admEditJogo(id){
+  const j=ADMIN_JOGOS.find(x=>x.id===id); if(!j) return;
+  const opt=(selId)=>ADMIN_TIMES.map(t=>'<option value="'+t.id+'"'+(t.id===selId?' selected':'')+'>'+escH(admNomeLimpo(t.nome))+'</option>').join('');
+  let dtVal=''; try{ const d=new Date(j.data_hora); dtVal=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }catch(e){}
+  admModalOpen('Editar partida',
+    '<div class="mini">Mandante</div><select id="ed_casa">'+opt(j.casa_id)+'</select>'
+    +'<div class="mini">Visitante</div><select id="ed_fora">'+opt(j.fora_id)+'</select>'
+    +'<div class="mini">Data e hora</div><input id="ed_data" type="datetime-local" value="'+dtVal+'">'
+    +'<div class="row"><div style="flex:1"><div class="mini">Rodada</div><input id="ed_rod" type="number" value="'+escH(j.rodada==null?'':j.rodada)+'"></div>'
+    +'<div style="flex:1"><div class="mini">Status</div><select id="ed_status">'+['agendado','em_andamento','encerrado','cancelado'].map(x=>'<option value="'+x+'"'+(j.status===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>',
+    async ()=>{ const data=$('#ed_data').value; await api('/jogos/'+id,{method:'PUT',body:JSON.stringify({time_casa_id:$('#ed_casa').value,time_fora_id:$('#ed_fora').value,data_hora:data?new Date(data).toISOString():null,rodada:+$('#ed_rod').value||null,status:$('#ed_status').value})}); admModalClose(); toast('partida atualizada'); admRenderPartidas(); });
+}
+
+/* ---- bandeiras + classificacao ---- */
+const BANDEIRAS={
+ 'México':'mx','África do Sul':'za','Coreia do Sul':'kr','Rep. Tcheca':'cz',
+ 'Canadá':'ca','Bósnia':'ba','Catar':'qa','Suíça':'ch',
+ 'Brasil':'br','Marrocos':'ma','Haiti':'ht','Escócia':'gb-sct',
+ 'Estados Unidos':'us','Paraguai':'py','Austrália':'au','Turquia':'tr',
+ 'Alemanha':'de','Curaçao':'cw','Costa do Marfim':'ci','Equador':'ec',
+ 'Holanda':'nl','Japão':'jp','Suécia':'se','Tunísia':'tn',
+ 'Bélgica':'be','Egito':'eg','Irã':'ir','Nova Zelândia':'nz',
+ 'Espanha':'es','Cabo Verde':'cv','Arábia Saudita':'sa','Uruguai':'uy',
+ 'França':'fr','Senegal':'sn','Iraque':'iq','Noruega':'no',
+ 'Argentina':'ar','Argélia':'dz','Áustria':'at','Jordânia':'jo',
+ 'Portugal':'pt','RD Congo':'cd','Uzbequistão':'uz','Colômbia':'co',
+ 'Inglaterra':'gb-eng','Croácia':'hr','Gana':'gh','Panamá':'pa'
+};
+function flagCode(nome){ return BANDEIRAS[limpo(nome)]||null; }
+function bandeira(nome){
+  const c=flagCode(nome);
+  return c ? '<div class="flag flag-img"><img src="https://flagcdn.com/w80/'+c+'.png" alt="" loading="lazy"></div>'
+           : '<div class="flag">'+sigla(nome)+'</div>';
+}
+function flagMini(nome){
+  const c=flagCode(nome);
+  return c ? '<img class="mini-flag" src="https://flagcdn.com/w40/'+c+'.png" alt="">' : '';
+}
+function flagBox(nome,px){
+  const c=flagCode(nome);
+  if(c) return '<div class="flagbox" style="width:'+px+'px;height:'+px+'px"><img src="https://flagcdn.com/w80/'+c+'.png" alt=""></div>';
+  return '<div class="shield" style="width:'+px+'px;height:'+px+'px;font-size:'+Math.round(px/2.8)+'px;background:'+admCor(nome)+'">'+escH(admSigla(nome))+'</div>';
+}
+async function loadClassificacao(){
+  $('#classifView').innerHTML='<div class="loading">Carregando…</div>';
+  try{
+    const rows=await api('/campeonatos/'+CAMP.id+'/classificacao');
+    const grupos={};
+    rows.forEach(r=>{ const g=r.grupo||'—'; (grupos[g]=grupos[g]||[]).push(r); });
+    let html='';
+    Object.keys(grupos).sort().forEach(g=>{
+      html+='<div class="classif-grp"><h3>Grupo '+g+'</h3><table class="classif-table"><thead><tr>'
+        +'<th>#</th><th class="tm">Seleção</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th>'
+        +'</tr></thead><tbody>';
+      grupos[g].forEach((r,i)=>{
+        html+='<tr class="'+(i<2?'adv':'')+'"><td>'+(i+1)+'</td>'
+          +'<td class="tm">'+flagMini(r.nome)+limpo(r.nome)+'</td>'
+          +'<td class="pts">'+r.pts+'</td><td>'+r.j+'</td><td>'+r.v+'</td><td>'+r.e+'</td><td>'+r.d+'</td>'
+          +'<td>'+r.gp+'</td><td>'+r.gc+'</td><td>'+(r.sg>0?'+':'')+r.sg+'</td></tr>';
+      });
+      html+='</tbody></table></div>';
+    });
+    $('#classifView').innerHTML = html || '<div class="empty"><div class="big">Sem classificação</div>A tabela aparece conforme os resultados forem lançados.</div>';
+  }catch(e){ $('#classifView').innerHTML='<div class="empty">'+e.message+'</div>'; }
+}
+
+/* ---- ADMIN visao geral do campeonato + drill-down ---- */
+async function admRenderOverview(){
+  const box=$('#adm_camp_overview'); if(!box) return;
+  if(!ADMIN_CAMP){ box.innerHTML=''; return; }
+  box.innerHTML='<div class="adm-hint">carregando classificação, jogos e palpites…</div>';
+  try{
+    await admAtualizaTimes();
+    const r = await Promise.all([
+      api('/feed/jogos?campeonato_id='+ADMIN_CAMP).catch(()=>[]),
+      api('/campeonatos/'+ADMIN_CAMP+'/classificacao').catch(()=>[])
+    ]);
+    const jogos=r[0], classif=r[1];
+    ADMIN_OV_JOGOS=jogos;
+    const cg={}; classif.forEach(x=>{(cg[x.grupo||'—']=cg[x.grupo||'—']||[]).push(x);});
+    const jg={}; jogos.forEach(j=>{const g=admGrupo(j.casa_nome)||'—';(jg[g]=jg[g]||[]).push(j);});
+    const allG=[...new Set([].concat(Object.keys(cg),Object.keys(jg)))].sort();
+    const dias=[...new Set(jogos.map(j=>new Date(j.data_hora).toISOString().slice(0,10)))].sort();
+    const fcur=window.ADMIN_DATA_FILTRO||'';
+    let gh='';
+    allG.forEach(g=>{
+      gh+='<div class="grp-box"><h4>'+(g==='—'?'Sem grupo':'Grupo '+escH(g))+'</h4>';
+      const st=cg[g]||[];
+      if(st.length){
+        gh+='<table class="classif-table"><thead><tr><th>#</th><th class="tm">Seleção</th><th>Pts</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th></tr></thead><tbody>';
+        st.forEach((x,i)=>{
+          gh+='<tr class="'+(i<2?'adv':'')+'"><td>'+(i+1)+'</td>'
+            +'<td class="tm"><button class="flagbtn" title="ver elenco" onclick="admAbrirTime(\''+x.id+'\')">'+flagMini(x.nome)+escH(limpo(x.nome))+'</button></td>'
+            +'<td class="pts">'+x.pts+'</td><td>'+x.j+'</td><td>'+x.v+'</td><td>'+x.e+'</td><td>'+x.d+'</td><td>'+x.gp+'</td><td>'+x.gc+'</td><td>'+(x.sg>0?'+':'')+x.sg+'</td></tr>';
+        });
+        gh+='</tbody></table>';
+      }
+      const js=(jg[g]||[]).filter(j=> !fcur || new Date(j.data_hora).toISOString().slice(0,10)===fcur); const byR={}; js.forEach(j=>{(byR[j.rodada||0]=byR[j.rodada||0]||[]).push(j);});
+      Object.keys(byR).sort((a,b)=>a-b).forEach(rod=>{
+        gh+='<div class="grp-rod">RODADA '+rod+'</div>';
+        byR[rod].forEach(j=>{ gh+=admOvMatchRow(j); });
+      });
+      gh+='</div>';
+    });
+    const filtro = dias.length ? '<div class="ov-filtro">📅 Filtrar partidas por data: <select onchange="admFiltroData(this.value)"><option value="">Todas as datas</option>'+dias.map(function(d){var dt=new Date(d+"T12:00:00");var lab=dt.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});return '<option value="'+d+'"'+(d===fcur?" selected":"")+'>'+lab+'</option>';}).join('')+'</select>'+(fcur?' <button class="btn-ghost" style="padding:4px 10px;margin:0" onclick="admFiltroData(\'\')">limpar</button>':'')+'</div>' : '';
+    box.innerHTML = gh ? filtro+'<div class="ov-title">GRUPOS E CLASSIFICAÇÃO</div><div class="grp-grid grp-grid-wide">'+gh+'</div>'
+                       : '<div class="adm-hint">cadastre times e partidas para ver a visão geral</div>';
+  }catch(e){ box.innerHTML='<div class="adm-hint">'+e.message+'</div>'; }
+}
+function admFiltroData(v){ window.ADMIN_DATA_FILTRO=v||''; admRenderOverview(); }
+function admOvMatchRow(j){
+  const placar=(j.res_casa!=null)?(escH(j.res_casa)+'-'+escH(j.res_fora)):'×';
+  let dt=''; try{dt=new Date(j.data_hora).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){}
+  const n=j.n_palpites||0;
+  return '<div class="ovm">'
+    +'<div class="ovm-head"><span>'+escH(dt)+' · '+n+' palpite'+(n===1?'':'s')+'</span>'+admStatusBadge(j)+'</div>'
+    +'<div class="ovm-body"><span class="ovm-t">'+flagBox(j.casa_nome,22)+'<span>'+escH(admNomeLimpo(j.casa_nome))+'</span></span>'
+    +'<span class="ovm-sc">'+placar+'</span>'
+    +'<span class="ovm-t ovm-r"><span>'+escH(admNomeLimpo(j.fora_nome))+'</span>'+flagBox(j.fora_nome,22)+'</span></div>'
+    +(j.res_melhor_nome?'<div class="ovm-mvp" style="text-align:'+(j.res_melhor_time===j.casa_id?'left':'right')+'">⭐ '+escH(j.res_melhor_nome)+'</div>':'')
+    +'<button class="btn-ghost" style="margin-top:6px" onclick="admOvToggleRes(\''+j.id+'\')">Informar resultado</button>'
+    +'<div class="res-form" id="ovres_'+j.id+'"></div>'
+    +'</div>';
+}
+async function admOvToggleRes(jid){
+  const box=$('#ovres_'+jid); if(!box) return;
+  if(box.classList.contains('open')){ box.classList.remove('open'); box.innerHTML=''; return; }
+  const j=ADMIN_OV_JOGOS.find(x=>x.id===jid); if(!j) return;
+  box.innerHTML='<div class="adm-hint">carregando elenco…</div>'; box.classList.add('open');
+  let jogadores=[];
+  try{ const a=await api('/feed/times/'+j.casa_id+'/jogadores'); const b=await api('/feed/times/'+j.fora_id+'/jogadores'); jogadores=[].concat(a,b); }catch(e){ toast(e.message); }
+  box.innerHTML =
+    '<div class="row"><div style="flex:1"><div class="mini">'+escH(admNomeLimpo(j.casa_nome))+'</div><input type="number" min="0" id="ovrc_'+jid+'" value="'+escH(j.res_casa==null?0:j.res_casa)+'"></div>'
+    +'<span class="vs">x</span>'
+    +'<div style="flex:1"><div class="mini">'+escH(admNomeLimpo(j.fora_nome))+'</div><input type="number" min="0" id="ovrf_'+jid+'" value="'+escH(j.res_fora==null?0:j.res_fora)+'"></div></div>'
+    +'<div class="mini">Melhor jogador da partida</div>'
+    +'<select id="ovmj_'+jid+'"><option value="">— nenhum —</option>'+jogadores.map(p=>'<option value="'+p.id+'"'+(p.id===j.res_melhor?' selected':'')+'>'+escH(p.nome)+'</option>').join('')+'</select>'
+    +'<button class="btn" onclick="admOvLancarResultado(\''+jid+'\')">✓ Encerrar partida e apurar pontos</button>';
+}
+async function admOvLancarResultado(jid){
+  const body={jogo_id:jid,placar_casa:+$('#ovrc_'+jid).value||0,placar_fora:+$('#ovrf_'+jid).value||0,melhor_jogador_id:$('#ovmj_'+jid).value||null,gols:[]};
+  try{ await api('/resultados',{method:'POST',body:JSON.stringify(body)}); toast('Partida encerrada e pontos apurados'); admRenderOverview(); }
+  catch(e){ toast(e.message); }
+}
+async function admToggleRoster(tid){
+  const row=$('#rr_'+tid); if(!row) return;
+  if(row.style.display!=='none'){ row.style.display='none'; window.ROSTER_OPEN=null; return; }
+  row.style.display='table-row'; window.ROSTER_OPEN=tid;
+  admRenderRosterBody(tid);
+}
+async function admRenderRosterBody(tid){
+  const bdy=$('#rrbody_'+tid); if(!bdy) return;
+  bdy.innerHTML='<div class="adm-hint">carregando elenco…</div>';
+  try{
+    const js=await api('/times/'+tid+'/jogadores'); ADMIN_ROSTER=js;
+    bdy.innerHTML = (js.length?js.map(p=>
+      '<div class="player"><span class="pnum">'+escH(p.numero||'-')+'</span><b>'+escH(p.nome)+'</b>'
+      +'<span class="pgols">'+(p.gols||0)+' gol'+((p.gols||0)===1?'':'s')+'</span>'
+      +'<span style="margin-left:auto;font-size:12px;color:var(--ink-dim)">'+escH(p.posicao||'')+'</span>'
+      +'<button class="ent-btn" onclick="admEdit(\'jogador\',\''+p.id+'\')">✏️</button>'
+      +'<button class="ent-btn" onclick="admDelJogadorOV(\''+p.id+'\',\''+tid+'\')">🗑️</button></div>'
+    ).join('') : '<div class="adm-hint">sem jogadores</div>')
+    + '<div class="row" style="margin-top:8px"><input id="an_'+tid+'" placeholder="Novo jogador" style="flex:1"><input id="ap_'+tid+'" placeholder="pos" style="max-width:90px"><input id="anum_'+tid+'" type="number" placeholder="nº" style="max-width:60px"><button class="btn-ghost" style="margin:0" onclick="admAddJogador(\''+tid+'\')">+ incluir</button></div>';
+  }catch(e){ bdy.innerHTML='<div class="adm-hint">'+e.message+'</div>'; }
+}
+async function admAddJogador(tid){
+  const nome=$('#an_'+tid).value.trim(); if(!nome) return toast('informe o nome');
+  try{ await api('/jogadores',{method:'POST',body:JSON.stringify({time_id:tid,nome,posicao:$('#ap_'+tid).value.trim()||null,numero:+$('#anum_'+tid).value||null})}); toast('jogador incluído'); admRenderRosterDetail(tid); }
+  catch(e){ toast(e.message); }
+}
+async function admDelJogadorOV(id,tid){
+  if(!confirm('Excluir este jogador?')) return;
+  try{ await api('/jogadores/'+id,{method:'DELETE'}); toast('jogador excluído'); admRenderRosterDetail(tid); }
+  catch(e){ toast(e.message); }
+}
+async function admAbrirTime(tid){
+  if(!ADMIN_TIMES.length) await admAtualizaTimes();
+  const t=ADMIN_TIMES.find(x=>x.id===tid);
+  window.ADMIN_TIME=tid;
+  const l=$('#adm_camp_list'), d=$('#adm_camp_detail'), td=$('#adm_time_detail');
+  if(l) l.style.display='none'; if(d) d.style.display='none'; if(td) td.style.display='block';
+  if($('#adm_sel_camp')) $('#adm_sel_camp').textContent=admCurNome();
+  if($('#adm_sel_time')) $('#adm_sel_time').textContent=t?admNomeLimpo(t.nome):'time';
+  admRenderRosterDetail(tid);
+}
+function admVoltarDoTime(){
+  const d=$('#adm_camp_detail'), td=$('#adm_time_detail');
+  if(td) td.style.display='none'; if(d) d.style.display='block';
+}
+async function admRenderRosterDetail(tid){
+  const box=$('#adm_time_roster'); if(!box) return;
+  box.innerHTML='<div class="adm-hint">carregando elenco…</div>';
+  window.ROSTER_OPEN_DETAIL=tid;
+  try{
+    const js=await api('/times/'+tid+'/jogadores'); ADMIN_ROSTER=js;
+    box.innerHTML = (js.length?js.map(p=>
+      '<div class="player"><span class="pnum">'+escH(p.numero||'-')+'</span><b>'+escH(p.nome)+'</b>'
+      +'<span class="pgols">'+(p.gols||0)+' gol'+((p.gols||0)===1?'':'s')+'</span>'
+      +'<span style="margin-left:auto;font-size:12px;color:var(--ink-dim)">'+escH(p.posicao||'')+'</span>'
+      +'<button class="ent-btn" onclick="admEdit(\'jogador\',\''+p.id+'\')">✏️</button>'
+      +'<button class="ent-btn" onclick="admDelJogadorOV(\''+p.id+'\',\''+tid+'\')">🗑️</button></div>'
+    ).join('') : '<div class="adm-hint">sem jogadores neste time</div>')
+    + '<div class="form-card" style="margin-top:12px"><h4>Adicionar jogador</h4><input id="an_'+tid+'" placeholder="Nome do jogador"><div class="row"><input id="ap_'+tid+'" placeholder="posição"><input id="anum_'+tid+'" type="number" placeholder="nº" style="max-width:80px"></div><button class="btn-ghost" onclick="admAddJogador(\''+tid+'\')">+ incluir jogador</button></div>';
+  }catch(e){ box.innerHTML='<div class="adm-hint">'+e.message+'</div>'; }
+}
+async function admVerTime(id){
+  ADMIN_SUB='jogadores';
+  document.querySelectorAll('#adminView .adm-subtab').forEach(b=>b.classList.toggle('active',b.dataset.sec==='jogadores'));
+  document.querySelectorAll('#adminView .adm-sec').forEach(d=>d.classList.toggle('show',d.id==='sec-jogadores'));
+  await admAtualizaTimes();
+  if($('#adm_jog_time')) $('#adm_jog_time').value=id;
+  admRoster();
+}
+</script>
+</body>
+</html>

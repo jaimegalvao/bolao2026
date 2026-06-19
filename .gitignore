@@ -1,0 +1,19 @@
+# Dependencias (reinstaladas com "npm install")
+node_modules/
+backend/node_modules/
+
+# Banco local embutido (gerado em runtime)
+backend/.localdb/
+.localdb/
+
+# Variaveis de ambiente / segredos
+.env
+backend/.env
+
+# Logs e temporarios
+*.log
+npm-debug.log*
+
+# Sistema
+.DS_Store
+Thumbs.db
